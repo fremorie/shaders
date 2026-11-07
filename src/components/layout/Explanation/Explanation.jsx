@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import './Explanation.css'
 
-export function Explanation({ title, children }) {
+export function Explanation({ title, children, className = '' }) {
     const [open, setOpen] = useState(false)
 
     return (
-        <div className="explanation">
+        <div className={`explanation ${className}`.trim()}>
             <div className="explanation__header">
                 <h1 className="explanation__title">{title}</h1>
                 <button

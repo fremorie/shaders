@@ -7,6 +7,7 @@ import { BlendFunction } from 'postprocessing'
 import { useCreateStore, LevaPanel, useControls, folder } from 'leva'
 
 import { Kuwahara } from './Kuwahara'
+import { KuwaharaExplanation } from './KuwaharaExplanation'
 
 const CANVAS_SIZE = 512
 const IMAGE_PATH = './images/Lenna.png'
@@ -53,6 +54,7 @@ export function KuwaharaFilterPage() {
                 style={{
                     width: '100%',
                     height: '100%',
+                    background: '#C5996B',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -81,6 +83,7 @@ export function KuwaharaFilterPage() {
                     </Canvas>
                 </div>
             </div>
+            <KuwaharaExplanation />
         </>
     )
 }
