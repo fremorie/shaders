@@ -41,6 +41,7 @@ import { BushFlatPage } from './components/BushFrontSide/Page.jsx'
 import { WarpedSpherePage } from './components/WarpedSphere/Page.jsx'
 import { EyeShaderPage } from './components/Eye/Page'
 import { MonsterPage } from './components/Monster/Page'
+import { KuwaharaFilterPage } from './components/KuwaharaFilter/Page'
 
 export const ROUTES = [
     {
@@ -65,6 +66,12 @@ export const ROUTES = [
         path: '/shaders/pulsating-spiral',
         label: 'Pulsating Spiral',
         element: <PulsatingSpiralShaderPage />,
+        section: 'Experiments',
+    },
+    {
+        path: '/shaders/kuwahara-filter',
+        label: 'Kuwahara filter',
+        element: <KuwaharaFilterPage />,
         section: 'Experiments',
     },
     {
