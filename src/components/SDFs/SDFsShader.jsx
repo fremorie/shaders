@@ -5,13 +5,13 @@ import { RawShaderMaterial } from '../../utils/RawShaderMaterial'
 
 import vertexShader from './vertex.glsl'
 import fragmentShader from './fragment.glsl'
-import { folder, useControls } from 'leva'
+// import { folder, useControls } from 'leva'
 
 const SDFS_DEFAULTS = {
     backgroundColor: '#1f4fd1',
 }
 
-export function SDFsShader({ store }) {
+export function SDFsShader() {
     const { width, height } = useThree((state) => state.viewport)
     const materialRef = useRef(null)
 
@@ -27,25 +27,21 @@ export function SDFsShader({ store }) {
         [] // intentionally empty: uniform objects are created once; useEffect mutates .value to sync controls
     )
 
-    const { uBackgroundColor } = useControls(
-        {
-            Background: folder({
-                uBackgroundColor: SDFS_DEFAULTS.backgroundColor,
-            }),
-        },
-        { store }
-    )
+    // const { uBackgroundColor } = useControls(
+    //     {
+    //         Background: folder({
+    //             uBackgroundColor: SDFS_DEFAULTS.backgroundColor,
+    //         }),
+    //     },
+    //     { store }
+    // )
 
     useEffect(() => {
         if (materialRef.current) {
             materialRef.current.uniforms.uResolution.value.x = width
             materialRef.current.uniforms.uResolution.value.y = height
-
-            materialRef.current.uniforms.uBackgroundColor.value.set(
-                uBackgroundColor
-            )
         }
-    }, [width, height, uBackgroundColor])
+    }, [width, height])
 
     useFrame((state) => {
         if (materialRef.current) {
