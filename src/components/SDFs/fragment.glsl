@@ -86,6 +86,11 @@ float softMin(float a, float b, float k) {
     return -softMax(-a, -b, k);
 }
 
+float softMinValue(float a, float b, float k) {
+    float h = remap(a - b, -1.0 / k, 1.0 / k, 0.0, 1.0);
+    return h;
+}
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
@@ -98,10 +103,12 @@ void main() {
     float d3 = sdfCircle(pixelCoords - vec2(0.0, 200.0), 150.0);
     float box = sdfBox(rotate2D(uTime * 0.5) * pixelCoords, vec2(200.0, 100.0));
     float d = opUnion(opUnion(d1, d2), d3);
-    d = softMin(box, d, 0.05);
 
-    color = mix(RED * 0.5, color, smoothstep(-1.0, 1.0, d));
-    color = mix(RED, color, smoothstep(-5.0, 0.0, d));
+    vec3 sdfColor = mix(RED, BLUE, smoothstep(0.0, 1.0, softMinValue(box, d, 0.01)));
+
+    d = softMin(box, d, 0.05);
+    color = mix(sdfColor * 0.5, color, smoothstep(-1.0, 1.0, d));
+    color = mix(sdfColor, color, smoothstep(-5.0, 0.0, d));
 
 //    float d = sdfCircle(pixelCoords, 300.0);
 //    color = mix(RED * 0.5, color, smoothstep(-1.0, 1.0, d));
