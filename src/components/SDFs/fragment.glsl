@@ -55,6 +55,11 @@ float sdfLine(vec2 p, vec2 a, vec2 b) {
     return length(pa - ba * h);
 }
 
+float sdfBox(vec2 p, vec2 b) {
+    vec2 d = abs(p) - b;
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
@@ -65,8 +70,11 @@ void main() {
 //    float d = sdfCircle(pixelCoords, 100.0);
 //    color = mix(RED, color, step(0.0, d));
 
-    float d = sdfLine(pixelCoords, vec2(-100.0, -50.0), vec2(200.0, -75.0));
-    color = mix(RED, color, step(5.0, d));
+//    float d = sdfLine(pixelCoords, vec2(-100.0, -50.0), vec2(200.0, -75.0));
+//    color = mix(RED, color, step(5.0, d));
+
+    float d = sdfBox(pixelCoords, vec2(300.0, 100.0));
+    color = mix(RED, color, step(0.0, d));
 
 
 //    // 1. Move the center to (0.5, 0.5) by substracting 0.5
