@@ -84,11 +84,40 @@ float softMinValue(float a, float b, float k) {
 }
 
 vec3 DrawBackground() {
-    return mix(
-            vec3(0.42, 0.58, 0.75),
-            vec3(0.36, 0.46, 0.82),
-            smoothstep(0.0, 1.0, pow(vUv.x * vUv.y, 0.5))
-    );
+    vec3 morning = mix(
+        vec3(0.44, 0.64, 0.84),
+        vec3(0.34, 0.51, 0.94),
+        smoothstep(0.0, 1.0, pow(vUv.x * vUv.y, 0.5)));
+
+    vec3 midday = mix(
+        vec3(0.42, 0.58, 0.75),
+        vec3(0.36, 0.46, 0.82),
+        smoothstep(0.0, 1.0, pow(vUv.x * vUv.y, 0.5)));
+
+    vec3 evening = mix(
+        vec3(0.82, 0.51, 0.25),
+        vec3(0.88, 0.71, 0.39),
+        smoothstep(0.0, 1.0, pow(vUv.x * vUv.y, 0.5)));
+
+    vec3 night = mix(
+        vec3(0.07, 0.1, 0.19),
+        vec3(0.19, 0.2, 0.29),
+        smoothstep(0.0, 1.0, pow(vUv.x * vUv.y, 0.5)));
+
+    float dayLength = 20.0;
+    float dayTime = mod(uTime, dayLength);
+
+    vec3 color;
+    if (dayTime < dayLength * 0.25) {
+        color = mix(morning, midday, smoothstep(0.0, dayLength * 0.25, dayTime));
+    } else if (dayTime < dayLength * 0.5) {
+        color = mix(midday, evening, smoothstep(dayLength * 0.25, dayLength * 0.5, dayTime));
+    } else if (dayTime < dayLength * 0.75) {
+        color = mix(evening, night, smoothstep(dayLength * 0.5, dayLength * 0.75, dayTime));
+    } else {
+        color = mix(night, morning, smoothstep(dayLength * 0.75, dayLength, dayTime));
+    }
+    return color;
 }
 
 float sdfCloud(vec2 pixelCoords) {
@@ -122,7 +151,6 @@ void main() {
 
         float cloudShadow = sdfCloud(pos * size + vec2(25.0)) - 40.0;
         float cloud = sdfCloud(pos * size);
-
         color = mix(color, vec3(0.0), 0.5 * smoothstep(0.0, -100.0, cloudShadow));
         color = mix(vec3(1.0), color, smoothstep(0.0, 1.0, cloud));
     }
