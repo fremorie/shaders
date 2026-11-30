@@ -73,17 +73,18 @@ void main() {
     color = drawGrid(color, vec3(0.5), 10.0, 1.0);
     color = drawGrid(color, vec3(0.0), 100.0, 2.0);
 
-//    float d = sdfCircle(pixelCoords, 100.0);
-//    color = mix(RED, color, step(0.0, d));
+    float d = sdfCircle(pixelCoords, 300.0);
+    color = mix(RED * 0.5, color, smoothstep(-1.0, 1.0, d));
+    color = mix(RED, color, smoothstep(-5.0, 0.0, d));
 
 //    float d = sdfLine(pixelCoords, vec2(-100.0, -50.0), vec2(200.0, -75.0));
 //    color = mix(RED, color, step(5.0, d));
 
-    vec2 pos = pixelCoords - vec2(200.0, 300.0);
-    pos *= rotate2D(uTime * 0.25);
-
-    float d = sdfBox(pos, vec2(300.0, 100.0));
-    color = mix(RED, color, step(0.0, d));
+//    vec2 pos = pixelCoords - vec2(200.0, 300.0);
+//    pos *= rotate2D(uTime * 0.25);
+//
+//    float d = sdfBox(pos, vec2(300.0, 100.0));
+//    color = mix(RED, color, step(0.0, d));
 
 
 //    // 1. Move the center to (0.5, 0.5) by substracting 0.5
