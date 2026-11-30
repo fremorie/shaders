@@ -43,6 +43,7 @@ import { EyeShaderPage } from './components/Eye/Page'
 import { MonsterPage } from './components/Monster/Page'
 import { KuwaharaFilterPage } from './components/KuwaharaFilter/Page'
 import { SDFsShaderPage } from './components/SDFs/Page'
+import { CloudyDayShaderPage } from './components/CloudyDay/Page'
 
 export const ROUTES = [
     {
@@ -73,6 +74,12 @@ export const ROUTES = [
         path: '/shaders/kuwahara-filter',
         label: 'Kuwahara filter',
         element: <KuwaharaFilterPage />,
+        section: 'Experiments',
+    },
+    {
+        path: '/shaders/cloudy-day',
+        label: 'Cloudy Day',
+        element: <CloudyDayShaderPage />,
         section: 'Experiments',
     },
     {
