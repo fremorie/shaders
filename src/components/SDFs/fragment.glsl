@@ -47,6 +47,14 @@ float sdfCircle(vec2 p, float r) {
     return length(p) - r;
 }
 
+float sdfLine(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a;
+    vec2 ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+
+    return length(pa - ba * h);
+}
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
@@ -54,8 +62,11 @@ void main() {
     color = drawGrid(color, vec3(0.5), 10.0, 1.0);
     color = drawGrid(color, vec3(0.0), 100.0, 2.0);
 
-    float d = sdfCircle(pixelCoords, 100.0);
-    color = mix(RED, color, step(0.0, d));
+//    float d = sdfCircle(pixelCoords, 100.0);
+//    color = mix(RED, color, step(0.0, d));
+
+    float d = sdfLine(pixelCoords, vec2(-100.0, -50.0), vec2(200.0, -75.0));
+    color = mix(RED, color, step(5.0, d));
 
 
 //    // 1. Move the center to (0.5, 0.5) by substracting 0.5
