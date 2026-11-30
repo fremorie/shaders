@@ -91,9 +91,41 @@ vec3 DrawBackground() {
     );
 }
 
+float sdfCloud(vec2 pixelCoords) {
+    float puff1 = sdfCircle(pixelCoords, 100.0);
+    float puff2 = sdfCircle(pixelCoords - vec2(120.0, -10.0), 75.0);
+    float puff3 = sdfCircle(pixelCoords + vec2(120.0, 10.0), 75.0);
+
+    return min(puff1, min(puff2, puff3));
+}
+
+float hash(vec2 v) {
+    float t = dot(v, vec2(36.5323, 73.945));
+    return sin(t);
+}
+
 void main() {
-    vec2 pixelCoords = (vUv - 0.5) * uResolution;
+    vec2 pixelCoords = vUv * uResolution;
     vec3 color = DrawBackground();
+
+    const float NUM_CLOUDS = 8.0;
+
+    for (float i = 0.0; i < 4.0; i += 1.0) {
+        float size = mix(2.0, 1.0, (i / NUM_CLOUDS) + 0.1 * hash(vec2(i)));
+        float speed = size * 0.25;
+
+        vec2 offset = vec2(i * 200.0 + uTime * 100.0 * speed, 200.0 * hash(vec2(i)));
+        vec2 pos = pixelCoords - offset;
+
+        pos = mod(pos, uResolution);
+        pos = pos - uResolution * 0.5;
+
+        float cloudShadow = sdfCloud(pos * size + vec2(25.0)) - 40.0;
+        float cloud = sdfCloud(pos * size);
+
+        color = mix(color, vec3(0.0), 0.5 * smoothstep(0.0, -100.0, cloudShadow));
+        color = mix(vec3(1.0), color, smoothstep(0.0, 1.0, cloud));
+    }
 
     gl_FragColor = vec4(color, 1.0);
 }
