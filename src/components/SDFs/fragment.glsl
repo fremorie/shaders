@@ -43,12 +43,19 @@ vec3 drawGrid(vec3 color, vec3 lineColor, float cellSpacing, float lineWidth) {
     return color;
 }
 
+float sdfCircle(vec2 p, float r) {
+    return length(p) - r;
+}
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
     vec3 color = BackgroundColor();
     color = drawGrid(color, vec3(0.5), 10.0, 1.0);
     color = drawGrid(color, vec3(0.0), 100.0, 2.0);
+
+    float d = sdfCircle(pixelCoords, 100.0);
+    color = mix(RED, color, step(0.0, d));
 
 
 //    // 1. Move the center to (0.5, 0.5) by substracting 0.5
