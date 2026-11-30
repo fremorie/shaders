@@ -32,10 +32,23 @@ vec3 BackgroundColor() {
     return vec3(vignette);
 }
 
+vec3 drawGrid(vec3 color, vec3 lineColor, float cellSpacing, float lineWidth) {
+    vec2 center = vUv - 0.5;
+    vec2 cells = abs(fract(center * uResolution / cellSpacing) - 0.5);
+    float distToEdge = (0.5 - max(cells.x, cells.y)) * cellSpacing;
+    float lines = smoothstep(0.0, lineWidth, distToEdge);
+
+    color = mix(lineColor, color, lines);
+
+    return color;
+}
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
     vec3 color = BackgroundColor();
+    color = drawGrid(color, vec3(0.5), 10.0, 1.0);
+    color = drawGrid(color, vec3(0.0), 100.0, 2.0);
 
 
 //    // 1. Move the center to (0.5, 0.5) by substracting 0.5
