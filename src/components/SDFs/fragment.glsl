@@ -66,6 +66,19 @@ mat2 rotate2D(float angle) {
     return mat2(c, -s, s, c);
 }
 
+float opUnion(float d1, float d2) {
+    return min(d1, d2);
+}
+
+float opSubtraction(float d1, float d2) {
+    return max(-d1, d2);
+}
+
+float opIntersection(float d1, float d2) {
+    return max(d1, d2);
+}
+
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
@@ -73,9 +86,19 @@ void main() {
     color = drawGrid(color, vec3(0.5), 10.0, 1.0);
     color = drawGrid(color, vec3(0.0), 100.0, 2.0);
 
-    float d = sdfCircle(pixelCoords, 300.0);
+    float d1 = sdfCircle(pixelCoords - vec2(-300.0, -150.0), 150.0);
+    float d2 = sdfCircle(pixelCoords - vec2(300.0, -150.0), 150.0);
+    float d3 = sdfCircle(pixelCoords - vec2(0.0, 200.0), 150.0);
+    float box = sdfBox(rotate2D(uTime * 0.5) * pixelCoords, vec2(200.0, 100.0));
+    float d = opUnion(opUnion(d1, d2), d3);
+    d = opIntersection(box, d);
+
     color = mix(RED * 0.5, color, smoothstep(-1.0, 1.0, d));
     color = mix(RED, color, smoothstep(-5.0, 0.0, d));
+
+//    float d = sdfCircle(pixelCoords, 300.0);
+//    color = mix(RED * 0.5, color, smoothstep(-1.0, 1.0, d));
+//    color = mix(RED, color, smoothstep(-5.0, 0.0, d));
 
 //    float d = sdfLine(pixelCoords, vec2(-100.0, -50.0), vec2(200.0, -75.0));
 //    color = mix(RED, color, step(5.0, d));
