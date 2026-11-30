@@ -78,6 +78,13 @@ float opIntersection(float d1, float d2) {
     return max(d1, d2);
 }
 
+float softMax(float a, float b, float k) {
+    return log(exp(k * a) + exp(k * b)) / k;
+}
+
+float softMin(float a, float b, float k) {
+    return -softMax(-a, -b, k);
+}
 
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
@@ -91,7 +98,7 @@ void main() {
     float d3 = sdfCircle(pixelCoords - vec2(0.0, 200.0), 150.0);
     float box = sdfBox(rotate2D(uTime * 0.5) * pixelCoords, vec2(200.0, 100.0));
     float d = opUnion(opUnion(d1, d2), d3);
-    d = opIntersection(box, d);
+    d = softMin(box, d, 0.05);
 
     color = mix(RED * 0.5, color, smoothstep(-1.0, 1.0, d));
     color = mix(RED, color, smoothstep(-5.0, 0.0, d));
