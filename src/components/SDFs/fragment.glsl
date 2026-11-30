@@ -60,6 +60,12 @@ float sdfBox(vec2 p, vec2 b) {
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
 
+mat2 rotate2D(float angle) {
+    float s = sin(angle);
+    float c = cos(angle);
+    return mat2(c, -s, s, c);
+}
+
 void main() {
     vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
@@ -73,7 +79,10 @@ void main() {
 //    float d = sdfLine(pixelCoords, vec2(-100.0, -50.0), vec2(200.0, -75.0));
 //    color = mix(RED, color, step(5.0, d));
 
-    float d = sdfBox(pixelCoords, vec2(300.0, 100.0));
+    vec2 pos = pixelCoords - vec2(200.0, 300.0);
+    pos *= rotate2D(uTime * 0.25);
+
+    float d = sdfBox(pos, vec2(300.0, 100.0));
     color = mix(RED, color, step(0.0, d));
 
 
