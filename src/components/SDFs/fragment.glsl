@@ -7,15 +7,45 @@ uniform vec3 uBackgroundColor;
 
 varying vec2 vUv;
 
+vec3 YELLOW = vec3(1.0, 1.0, 0.5);
+vec3 BLUE = vec3(0.25, 0.25, 1.0);
+vec3 RED = vec3(1.0, 0.25, 0.25);
+vec3 GREEN = vec3(0.25, 1.0, 0.25);
+vec3 PURPLE = vec3(1.0, 0.25, 1.0);
+
+float inverseLerp(float v, float minValue, float maxValue) {
+    return (v - minValue) / (maxValue - minValue);
+}
+
+float remap(float v, float inMin, float inMax, float outMin, float outMax) {
+    float t = inverseLerp(v, inMin, inMax);
+    return mix(outMin, outMax, t);
+}
+
+vec3 BackgroundColor() {
+    float distFromCenter = length(abs(vUv - 0.5));
+
+    float vignette = 1.0 - distFromCenter;
+    vignette = smoothstep(0.0, 0.7, vignette);
+    vignette = remap(vignette, 0.0, 1.0, 0.3, 1.0);
+
+    return vec3(vignette);
+}
+
 void main() {
-    // 1. Move the center to (0.5, 0.5) by substracting 0.5
-    // 2. Change range from [-0.5, 0.5] to [-1, 1] by multiplying by 2
-    vec2 uv = (vUv - 0.5) * 2.0;
+    vec2 pixelCoords = (vUv - 0.5) * uResolution;
 
-    // Prevent from deformation on window resize
-    uv.x *= uResolution.x / uResolution.y;
+    vec3 color = BackgroundColor();
 
-    vec3 color = uBackgroundColor;
+
+//    // 1. Move the center to (0.5, 0.5) by substracting 0.5
+//    // 2. Change range from [-0.5, 0.5] to [-1, 1] by multiplying by 2
+//    vec2 uv = (vUv - 0.5) * 2.0;
+//
+//    // Prevent from deformation on window resize
+//    uv.x *= uResolution.x / uResolution.y;
+//
+//    vec3 color = uBackgroundColor;
 
     gl_FragColor = vec4(color, 1.0);
 }
