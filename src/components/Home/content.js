@@ -49,6 +49,8 @@ export const PAGE_DESCRIPTIONS = {
         'The view matrix as the inverse of the camera transform, mirrored from the orbiting camera into an editable grid next to a labelled axes helper.',
     '/shaders/sdf-circle':
         'The signed distance to a circle drawn as grayscale — the starting point for every other SDF page here.',
+    '/shaders/sdfs':
+        'Shapes combined on a pixel grid: three circles joined by a union, then melted into a rotating box with a smooth minimum that blends their colors too.',
     '/shaders/sdf-sphere':
         'Ray marching a sphere: rays step through the scene until they reach the surface, then get shaded from a normal sampled out of the distance function.',
 

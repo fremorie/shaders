@@ -76,12 +76,6 @@ export const ROUTES = [
         section: 'Experiments',
     },
     {
-        path: '/shaders/sdfs',
-        label: 'SDFs',
-        element: <SDFsShaderPage />,
-        section: 'Experiments',
-    },
-    {
         path: '/shaders/stencil-buffer',
         label: 'Stencil Buffer',
         element: <StencilBufferPage />,
@@ -303,6 +297,12 @@ export const ROUTES = [
         path: '/shaders/sdf-circle',
         label: 'SDF Circle',
         element: <SDFCircleShaderPage />,
+        section: 'Basics',
+    },
+    {
+        path: '/shaders/sdfs',
+        label: 'SDFs',
+        element: <SDFsShaderPage />,
         section: 'Basics',
     },
     {
