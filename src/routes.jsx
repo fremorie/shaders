@@ -81,6 +81,8 @@ export const ROUTES = [
         label: 'Cloudy Day',
         element: <CloudyDayShaderPage />,
         section: 'Experiments',
+        // Reachable by direct link only: left out of the menu and the home page
+        hidden: true,
     },
     {
         path: '/shaders/stencil-buffer',

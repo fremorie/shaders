@@ -25,7 +25,7 @@ function groupRoutesBySection() {
     const grouped = new Map(SECTIONS.map((section) => [section.name, []]))
 
     ROUTES.forEach((route) => {
-        if (!route.section) return
+        if (!route.section || route.hidden) return
 
         const entries = grouped.get(route.section)
 

@@ -15,7 +15,7 @@ export function Sidebar() {
         return ROUTES.reduce((acc, value) => {
             const sectionName = value.section ?? 'None'
 
-            if (!value.section) return acc
+            if (!value.section || value.hidden) return acc
 
             const section = acc[sectionName] ?? []
 
