@@ -18,12 +18,60 @@ float saturate(float x) {
     return clamp(x, 0.0, 1.0);
 }
 
+mat3 rotateX(float angle) {
+    float sine = sin(angle);
+    float cosine = cos(angle);
+    return mat3(
+        1.0, 0.0,     0.0,
+        0.0, cosine, -sine,
+        0.0, sine,    cosine
+    );
+}
+
+mat3 rotateY(float angle) {
+    float sine = sin(angle);
+    float cosine = cos(angle);
+    return mat3(
+        cosine, 0.0, sine,
+        0.0,    1.0, 0.0,
+        -sine,   0.0, cosine
+    );
+}
+
+mat3 rotateZ(float angle) {
+    float sine = sin(angle);
+    float cosine = cos(angle);
+    return mat3(
+        cosine, -sine,  0.0,
+        sine,    cosine, 0.0,
+        0.0,     0.0,    1.0
+    );
+}
+
 float sdfSphere(vec3 p, float r) {
     return length(p) - r;
 }
 
+float sdfBox( vec3 p, vec3 b ) {
+    vec3 q = abs(p) - b;
+    return length(max(q,0.0)) + min(max(q.x,max(q.y,q.z)),0.0);
+}
+
+float sdTorus( vec3 p, vec2 t ) {
+    vec2 q = vec2(length(p.xz)-t.x,p.y);
+    return length(q)-t.y;
+}
+
 float map(vec3 pos) {
-    float dist = sdfSphere(pos - vec3(0.0, 0.0, 5.0), 1.0);
+    //float dist = sdfSphere(pos - vec3(0.0, 0.0, 5.0), 1.0);
+    // float dist = sdfBox(pos - vec3(0.0, 0.0, 5.0), vec3(1.0));
+
+    vec3 torusPosition = pos - vec3(0.0, 0.0, 5.0);
+    torusPosition = rotateZ(1.4) * torusPosition;
+    torusPosition = rotateY(2.4) * torusPosition;
+    torusPosition = rotateX(2.0) * torusPosition;
+
+    float dist = sdTorus(torusPosition, vec2(1.5, 0.5));
 
     return dist;
 }
