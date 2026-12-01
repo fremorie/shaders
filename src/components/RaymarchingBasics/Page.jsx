@@ -1,0 +1,25 @@
+import { Canvas } from '@react-three/fiber'
+import { OrthographicCamera } from '@react-three/drei'
+
+import { RaymarchingBasicsShader } from './RaymarchingBasicsShader'
+import { Explanation } from '../layout/Explanation/Explanation'
+
+export function RaymarchingBasicsShaderPage() {
+    return (
+        <>
+            <Canvas>
+                <RaymarchingBasicsShader />
+                <OrthographicCamera makeDefault position={[0, 0, 1]} />
+            </Canvas>
+            <Explanation title="Credits">
+                <p>
+                    Made by following{' '}
+                    <a target="_blank" href="https://simondev.io">
+                        Simon Dev's course
+                    </a>
+                    .
+                </p>
+            </Explanation>
+        </>
+    )
+}
