@@ -313,6 +313,8 @@ export const ROUTES = [
         label: 'SDFs',
         element: <SDFsShaderPage />,
         section: 'Basics',
+        // Reachable by direct link only: left out of the menu and the home page
+        hidden: true,
     },
     {
         path: '/shaders/sdf-sphere',
