@@ -74,6 +74,8 @@ export const PAGE_DESCRIPTIONS = {
         'The trees rebuilt from flat, front-facing leaf cards on edited low poly trunks, for a lighter and more painterly crown.',
     '/shaders/warped-sphere':
         'A sphere whose vertices ride a sine wave travelling up its height, stacking it into animated ridges tinted by how far each one is pushed out.',
+    '/shaders/cloudy-day':
+        'A day-night cycle built entirely from 2D SDFs: a rising sun, a bouncing moon, stars that drop into place and clouds drifting across the sky.',
     '/shaders/stencil-buffer':
         'Masking with the stencil buffer: a torus knot that only exists where a circular mask has been painted.',
     '/shaders/grass':
