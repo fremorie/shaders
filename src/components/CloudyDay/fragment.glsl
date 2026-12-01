@@ -83,7 +83,7 @@ float softMinValue(float a, float b, float k) {
     return h;
 }
 
-vec3 DrawBackground() {
+vec3 DrawBackground(float dayTime) {
     vec3 morning = mix(
         vec3(0.44, 0.64, 0.84),
         vec3(0.34, 0.51, 0.94),
@@ -105,7 +105,6 @@ vec3 DrawBackground() {
         smoothstep(0.0, 1.0, pow(vUv.x * vUv.y, 0.5)));
 
     float dayLength = 20.0;
-    float dayTime = mod(uTime, dayLength);
 
     vec3 color;
     if (dayTime < dayLength * 0.25) {
@@ -128,6 +127,14 @@ float sdfCloud(vec2 pixelCoords) {
     return min(puff1, min(puff2, puff3));
 }
 
+float sdfMoon(vec2 pixelCoords) {
+    float d = opSubtraction(
+        sdfCircle(pixelCoords + vec2(50.0, 0.0), 80.0),
+        sdfCircle(pixelCoords, 80.0)
+    );
+    return d;
+}
+
 float hash(vec2 v) {
     float t = dot(v, vec2(36.5323, 73.945));
     return sin(t);
@@ -141,12 +148,34 @@ float easeOut(float x, float p) {
     return 1.0 - pow(1.0 - x, p);
 }
 
+// Taken from: https://easings.net/
+// Translated to GLSL
+float easeOutBounce(float x) {
+    const float n1 = 7.5625;
+    const float d1 = 2.75;
+
+    if (x < 1.0 / d1) {
+        return n1 * x * x;
+    } else if (x < 2.0 / d1) {
+        x -= 1.5 / d1;
+        return n1 * x * x + 0.75;
+    } else if (x < 2.5 / d1) {
+        x -= 2.25 / d1;
+        return n1 * x * x + 0.9375;
+    } else {
+        x -= 2.625 / d1;
+        return n1 * x * x + 0.984375;
+    }
+}
+
 void main() {
     vec2 pixelCoords = vUv * uResolution;
-    vec3 color = DrawBackground();
+
 
     float dayLength = 20.0;
-    float dayTime = mod(uTime, dayLength);
+    float dayTime = mod(uTime + 8.0, dayLength);
+
+    vec3 color = DrawBackground(dayTime);
 
     // SUN
     if (dayTime < dayLength * 0.75) {
@@ -169,6 +198,34 @@ void main() {
         float s = max(0.001, sun);
         float p = saturate(exp(-0.001 * s * s));
         color += 0.5 * mix(vec3(0.0), vec3(0.9, 0.85, 0.47), p);
+    }
+
+    // MOON
+    if (dayTime > dayLength * 0.5) {
+        float t = saturate(inverseLerp(dayTime, dayLength * 0.5, dayLength * 0.5 + 1.5));
+        vec2 offset = uResolution * 0.8 + mix(
+            vec2(0.0, 400.0), vec2(0.0), easeOutBounce(t));
+
+        if (dayTime > dayLength * 0.9) {
+            t = saturate(
+                inverseLerp(dayTime, dayLength * 0.9, dayLength * 0.95));
+            offset = uResolution * 0.8 + mix(vec2(0.0), vec2(0.0, 400.0), t);
+        }
+
+        vec2 moonShadowPos = pixelCoords - offset + vec2(15.0);
+        moonShadowPos = rotate2D(3.14159 * -0.2) * moonShadowPos;
+
+        float moonShadow = sdfMoon(moonShadowPos);
+        color = mix(vec3(0.0), color, smoothstep(-40.0, 10.0, moonShadow));
+
+        vec2 moonPos = pixelCoords - offset;
+        moonPos = rotate2D(3.14159 * -0.2) * moonPos;
+
+        float moon = sdfMoon(moonPos);
+        color = mix(vec3(1.0), color, smoothstep(0.0, 2.0, moon));
+
+        float moonGlow = sdfMoon(moonPos);
+        color += 0.1 * mix(vec3(1.0), vec3(0.0), smoothstep(-10.0, 15.0, moonGlow));
     }
 
     const float NUM_CLOUDS = 8.0;
