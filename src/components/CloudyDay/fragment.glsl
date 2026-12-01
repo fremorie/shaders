@@ -133,9 +133,43 @@ float hash(vec2 v) {
     return sin(t);
 }
 
+float saturate(float t) {
+    return clamp(t, 0.0, 1.0);
+}
+
+float easeOut(float x, float p) {
+    return 1.0 - pow(1.0 - x, p);
+}
+
 void main() {
     vec2 pixelCoords = vUv * uResolution;
     vec3 color = DrawBackground();
+
+    float dayLength = 20.0;
+    float dayTime = mod(uTime, dayLength);
+
+    // SUN
+    if (dayTime < dayLength * 0.75) {
+        float t = saturate(inverseLerp(dayTime, 0.0, 1.0));
+
+        vec2 offset = vec2(200.0, uResolution.y * 0.8) + mix(
+                vec2(0.0, 400.0), vec2(0.0), easeOut(t, 5.0)
+        );
+
+        if (dayTime > dayLength * 0.5) {
+            t = saturate(inverseLerp(dayTime, dayLength * 0.5, dayLength * 0.5 + 1.0));
+            offset = vec2(200.0, uResolution.y * 0.8) + mix(vec2(0.0), vec2(0.0, 400.0), t);
+        }
+
+        vec2 sunPos = pixelCoords - offset;
+
+        float sun = sdfCircle(sunPos, 100.0);
+        color = mix(vec3(0.84, 0.62, 0.26), color, smoothstep(0.0, 2.0, sun));
+
+        float s = max(0.001, sun);
+        float p = saturate(exp(-0.001 * s * s));
+        color += 0.5 * mix(vec3(0.0), vec3(0.9, 0.85, 0.47), p);
+    }
 
     const float NUM_CLOUDS = 8.0;
 
