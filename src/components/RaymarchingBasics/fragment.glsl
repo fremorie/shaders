@@ -118,6 +118,11 @@ vec3 CalculateNormal(vec3 pos) {
     return normalize(n);
 }
 
+vec3 CalculateLighting(vec3 pos, vec3 normal, vec3 lightColor, vec3 lightDir) {
+    float dp = saturate(dot(normal, lightDir));
+
+    return lightColor * dp;
+}
 
 const int NUM_STEPS = 256;
 const float MAX_DIST = 1000.0;
@@ -152,8 +157,13 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
 
     // Finished loop
 
+    vec3 normal = CalculateNormal(pos);
+    vec3 lightDir = normalize(vec3(1.0, 2.0, -1.0));
+    vec3 lightColor = WHITE;
+    vec3 lighting = CalculateLighting(pos, normal, lightColor, lightDir);
+
     // return vec3(material.color);
-    return vec3(CalculateNormal(pos));
+    return material.color * lighting;
 }
 
 void main() {
