@@ -123,10 +123,11 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
         // Case 1: distToScene < 0, intersected scene
         // BREAK
         if (result.dist < 0.001) {
+            material.color = result.color;
             break;
         }
         material.dist += result.dist;
-        material.color = result.color;
+
 
         // Case 2: dist > MAX_DIST, out of the scene entirely
         // RETURN
