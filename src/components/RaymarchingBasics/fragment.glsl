@@ -82,6 +82,7 @@ MaterialData map(vec3 pos) {
     //float dist = sdfSphere(pos - vec3(0.0, 0.0, 5.0), 1.0);
     float box1 = sdfBox(pos - vec3(-2.0, -0.85, 5.0), vec3(1.0));
     float box2 = sdfBox(pos - vec3(2.0, -0.85, 5.0), vec3(1.0));
+    float box3 = sdfBox(pos - vec3(2.0, 1.0, 50.0 + sin(uTime) * 25.0), vec3(2.0));
     float plane = sdfPlane(pos - vec3(0.0, -2.0, 0.0));
 
     vec3 torusPosition = pos - vec3(0.0, 0.0, 5.0);
@@ -99,6 +100,10 @@ MaterialData map(vec3 pos) {
     // Box2
     result.color = box2 < result.dist ? BLUE : result.color;
     result.dist = min(result.dist, box2);
+
+    // Box3
+    result.color = box3 < result.dist ? BLUE : result.color;
+    result.dist = min(result.dist, box3);
 
     // Torus
     result.color = torus < result.dist ? PURPLE : result.color;
@@ -160,6 +165,8 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
     vec3 pos;
     MaterialData material = MaterialData(vec3(0.0), 0.0);
 
+    vec3 skyColor = vec3(0.55, 0.6, 1.0);
+
     for (int i = 0; i < NUM_STEPS; ++i) {
         pos = cameraOrigin + material.dist * cameraDir;
 
@@ -168,16 +175,16 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
         // Case 1: distToScene < 0, intersected scene
         // BREAK
         if (result.dist < 0.001) {
-            material.color = result.color;
             break;
         }
+        material.color = result.color;
         material.dist += result.dist;
 
 
         // Case 2: dist > MAX_DIST, out of the scene entirely
         // RETURN
         if (result.dist > MAX_DIST) {
-            return vec3(0.0);
+            return skyColor;
         }
 
         // Case 3: Loops aroun, in reality, do nothing
@@ -194,10 +201,15 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
     lighting *= shadows;
 
     float ao = CalculateAO(pos, normal);
-    return vec3(ao);
+    // return vec3(ao);
+
+
+    vec3 color = material.color * lighting;
+    float fogFactor = 1.0 - exp(-pos.z * 0.01);
+    color = mix(color, skyColor, fogFactor);
 
     // return vec3(material.color);
-    // return material.color * lighting;
+    return color;
 }
 
 void main() {
