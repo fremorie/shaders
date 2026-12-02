@@ -139,6 +139,19 @@ float CalculateShadow(vec3 pos, vec3 lightDir) {
     return 1.0;
 }
 
+float CalculateAO(vec3 pos, vec3 normal) {
+    float ao = 0.0;
+    float stepSize = 0.1;
+
+    for (float i = 0.0; i < 5.0; ++i) {
+        float distFactor = 1.0 / pow(2.0, i);
+
+        ao += distFactor * (i * stepSize - map(pos + normal * i * stepSize).dist);
+    }
+
+    return 1.0 - ao;
+}
+
 const int NUM_STEPS = 256;
 const float MAX_DIST = 1000.0;
 
@@ -180,8 +193,11 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
 
     lighting *= shadows;
 
+    float ao = CalculateAO(pos, normal);
+    return vec3(ao);
+
     // return vec3(material.color);
-    return material.color * lighting;
+    // return material.color * lighting;
 }
 
 void main() {
