@@ -124,6 +124,21 @@ vec3 CalculateLighting(vec3 pos, vec3 normal, vec3 lightColor, vec3 lightDir) {
     return lightColor * dp;
 }
 
+float CalculateShadow(vec3 pos, vec3 lightDir) {
+    float d = 0.01;
+    for (int i = 0; i < 64; ++i) {
+        float distanceToScene = map(pos + lightDir * d).dist;
+
+        if (distanceToScene < 0.001) {
+            return 0.0;
+        }
+
+        d += distanceToScene;
+    }
+
+    return 1.0;
+}
+
 const int NUM_STEPS = 256;
 const float MAX_DIST = 1000.0;
 
@@ -160,7 +175,10 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
     vec3 normal = CalculateNormal(pos);
     vec3 lightDir = normalize(vec3(1.0, 2.0, -1.0));
     vec3 lightColor = WHITE;
+    float shadows = CalculateShadow(pos, lightDir);
     vec3 lighting = CalculateLighting(pos, normal, lightColor, lightDir);
+
+    lighting *= shadows;
 
     // return vec3(material.color);
     return material.color * lighting;
