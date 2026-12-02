@@ -107,6 +107,18 @@ MaterialData map(vec3 pos) {
     return result;
 }
 
+vec3 CalculateNormal(vec3 pos) {
+    const float EPS = 0.0001;
+    vec3 n = vec3(
+        map(pos + vec3(EPS, 0.0, 0.0)).dist - map(pos - vec3(EPS, 0.0, 0.0)).dist,
+        map(pos + vec3(0.0, EPS, 0.0)).dist - map(pos - vec3(0.0, EPS, 0.0)).dist,
+        map(pos + vec3(0.0, 0.0, EPS)).dist - map(pos - vec3(0.0, 0.0, EPS)).dist
+    );
+
+    return normalize(n);
+}
+
+
 const int NUM_STEPS = 256;
 const float MAX_DIST = 1000.0;
 
@@ -140,7 +152,8 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
 
     // Finished loop
 
-    return vec3(material.color);
+    // return vec3(material.color);
+    return vec3(CalculateNormal(pos));
 }
 
 void main() {
