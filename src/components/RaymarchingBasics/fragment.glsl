@@ -62,18 +62,49 @@ float sdTorus( vec3 p, vec2 t ) {
     return length(q)-t.y;
 }
 
-float map(vec3 pos) {
+float sdfPlane(vec3 pos) {
+    return pos.y;
+}
+
+struct MaterialData {
+    vec3 color;
+    float dist;
+};
+
+vec3 RED = vec3(1.0, 0.0, 0.0);
+vec3 BLUE = vec3(0.0, 0.0, 1.0);
+vec3 GREEN = vec3(0.0, 1.0, 0.0);
+vec3 PURPLE = vec3(1.0, 0.0, 1.0);
+vec3 GRAY = vec3(0.5);
+vec3 WHITE = vec3(1.0);
+
+MaterialData map(vec3 pos) {
     //float dist = sdfSphere(pos - vec3(0.0, 0.0, 5.0), 1.0);
-    // float dist = sdfBox(pos - vec3(0.0, 0.0, 5.0), vec3(1.0));
+    float box1 = sdfBox(pos - vec3(-2.0, -0.85, 5.0), vec3(1.0));
+    float box2 = sdfBox(pos - vec3(2.0, -0.85, 5.0), vec3(1.0));
+    float plane = sdfPlane(pos - vec3(0.0, -2.0, 0.0));
 
     vec3 torusPosition = pos - vec3(0.0, 0.0, 5.0);
     torusPosition = rotateZ(1.4) * torusPosition;
     torusPosition = rotateY(2.4) * torusPosition;
     torusPosition = rotateX(2.0) * torusPosition;
+    float torus = sdTorus(torusPosition, vec2(1.5, 0.5));
 
-    float dist = sdTorus(torusPosition, vec2(1.5, 0.5));
+    MaterialData result = MaterialData(GRAY, plane);
 
-    return dist;
+    // Box1
+    result.color = box1 < result.dist ? RED : result.color;
+    result.dist = min(result.dist, box1);
+
+    // Box2
+    result.color = box2 < result.dist ? BLUE : result.color;
+    result.dist = min(result.dist, box2);
+
+    // Torus
+    result.color = torus < result.dist ? PURPLE : result.color;
+    result.dist = min(result.dist, torus);
+
+    return result;
 }
 
 const int NUM_STEPS = 256;
@@ -82,23 +113,24 @@ const float MAX_DIST = 1000.0;
 // Performs sphere tracing for the scene
 vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
     vec3 pos;
-    float dist = 0.0;
+    MaterialData material = MaterialData(vec3(0.0), 0.0);
 
     for (int i = 0; i < NUM_STEPS; ++i) {
-        pos = cameraOrigin + dist * cameraDir;
+        pos = cameraOrigin + material.dist * cameraDir;
 
-        float distToScene = map(pos);
+        MaterialData result = map(pos);
 
         // Case 1: distToScene < 0, intersected scene
         // BREAK
-        if (distToScene < 0.001) {
+        if (result.dist < 0.001) {
             break;
         }
-        dist += distToScene;
+        material.dist += result.dist;
+        material.color = result.color;
 
         // Case 2: dist > MAX_DIST, out of the scene entirely
         // RETURN
-        if (dist > MAX_DIST) {
+        if (result.dist > MAX_DIST) {
             return vec3(0.0);
         }
 
@@ -107,7 +139,7 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
 
     // Finished loop
 
-    return vec3(1.0);
+    return vec3(material.color);
 }
 
 void main() {
