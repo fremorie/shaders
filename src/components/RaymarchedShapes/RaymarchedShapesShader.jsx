@@ -38,6 +38,7 @@ export function RaymarchedShapesShader({ store }) {
             uTorusColor: new THREE.Uniform(
                 new THREE.Color(COLOR_DEFAULTS.torusColor)
             ),
+            uCursorPosition: new THREE.Uniform(new THREE.Vector3(0, 0, 5)),
         }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [] // intentionally empty: uniform objects are created once; useEffect mutates .value to sync controls
@@ -90,6 +91,7 @@ export function RaymarchedShapesShader({ store }) {
     useFrame((state) => {
         if (materialRef.current) {
             materialRef.current.uniforms.uTime.value = state.clock.elapsedTime
+            materialRef.current.uniforms.uCursorPosition.value.set(0, 0, 5)
         }
     })
 

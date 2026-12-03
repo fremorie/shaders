@@ -7,6 +7,7 @@ uniform vec3 uBottomLeftColor;
 uniform vec3 uBottomRightColor;
 uniform vec3 uSphereColor;
 uniform vec3 uTorusColor;
+uniform vec3 uCursorPosition;
 
 varying vec2 vUv;
 varying vec3 vPosition;
@@ -90,6 +91,10 @@ MaterialData map(vec3 pos) {
     float sphere = sdfSphere(spherePosition, 0.7);
 
     MaterialData result = MaterialData(uSphereColor, sphere);
+
+    // Controlled sphere
+    float controlledSphere = sdfSphere(pos - uCursorPosition, 0.7);
+    result.dist = opUnion(result.dist, controlledSphere);
 
     // Torus A
     vec3 torusPosition = pos - vec3(2.0, 1.2, 5.0);
