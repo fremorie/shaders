@@ -8,11 +8,11 @@ import vertexShader from './vertex.glsl'
 import fragmentShader from './fragment.glsl'
 
 const COLOR_DEFAULTS = {
-    topRightColor: '#e38c59',
-    bottomLeftColor: '#8fa2e8',
-    bottomRightColor: '#69dbd1',
-    sphereColor: '#de5f12',
-    torusColor: '#4c5bba',
+    topRightColor: '#d0acac',
+    bottomLeftColor: '#706b81',
+    bottomRightColor: '#0f433f',
+    sphereColor: '#9fd8d6',
+    torusColor: '#9b7fb4',
 }
 
 export function RaymarchedShapesShader({ store }) {
