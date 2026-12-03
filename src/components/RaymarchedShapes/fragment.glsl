@@ -229,7 +229,7 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
 
     specular += phongValue * 0.15;
 
-    vec3 color = material.color * lighting + specular;
+    vec3 color = material.color * lighting * ao + specular;
     float fogFactor = 1.0 - exp(-pos.z * 0.01);
     color = mix(color, skyColor, fogFactor);
 
