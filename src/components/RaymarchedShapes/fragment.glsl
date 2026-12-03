@@ -9,5 +9,11 @@ uniform vec3 uBottomRightColor;
 varying vec2 vUv;
 
 void main() {
-    gl_FragColor = vec4(vUv, 0.0, 1.0);
+    vec3 color = vec3(0.0);
+
+    color = mix(uBottomLeftColor, uBottomRightColor, vUv.x);
+    color = mix(color, uTopRightColor, vUv.y * vUv.x);
+
+
+    gl_FragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
 }

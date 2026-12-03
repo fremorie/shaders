@@ -8,9 +8,9 @@ import vertexShader from './vertex.glsl'
 import fragmentShader from './fragment.glsl'
 
 const COLOR_DEFAULTS = {
-    topRightColor: '#ff7a59',
-    bottomLeftColor: '#4dabf7',
-    bottomRightColor: '#69db7c',
+    topRightColor: '#e38c59',
+    bottomLeftColor: '#8fa2e8',
+    bottomRightColor: '#69dbd1',
 }
 
 export function RaymarchedShapesShader({ store }) {
