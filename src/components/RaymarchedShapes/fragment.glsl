@@ -2,6 +2,9 @@ precision mediump float;
 
 uniform vec2 uResolution;
 uniform float uTime;
+uniform vec3 uTopRightColor;
+uniform vec3 uBottomLeftColor;
+uniform vec3 uBottomRightColor;
 
 varying vec2 vUv;
 

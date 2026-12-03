@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
+import { useControls } from 'leva'
 import { RawShaderMaterial } from '../../utils/RawShaderMaterial'
 
 import vertexShader from './vertex.glsl'
 import fragmentShader from './fragment.glsl'
 
-export function RaymarchedShapesShader() {
+const COLOR_DEFAULTS = {
+    topRightColor: '#ff7a59',
+    bottomLeftColor: '#4dabf7',
+    bottomRightColor: '#69db7c',
+}
+
+export function RaymarchedShapesShader({ store }) {
     const { width, height } = useThree((state) => state.viewport)
     const materialRef = useRef(null)
 
@@ -14,17 +21,45 @@ export function RaymarchedShapesShader() {
         () => ({
             uTime: new THREE.Uniform(0),
             uResolution: new THREE.Uniform(new THREE.Vector2(width, height)),
+            uTopRightColor: new THREE.Uniform(
+                new THREE.Color(COLOR_DEFAULTS.topRightColor)
+            ),
+            uBottomLeftColor: new THREE.Uniform(
+                new THREE.Color(COLOR_DEFAULTS.bottomLeftColor)
+            ),
+            uBottomRightColor: new THREE.Uniform(
+                new THREE.Color(COLOR_DEFAULTS.bottomRightColor)
+            ),
         }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [] // intentionally empty: uniform objects are created once; useEffect mutates .value on resize
+        [] // intentionally empty: uniform objects are created once; useEffect mutates .value to sync controls
+    )
+
+    const { uTopRightColor, uBottomLeftColor, uBottomRightColor } = useControls(
+        {
+            uTopRightColor: COLOR_DEFAULTS.topRightColor,
+            uBottomLeftColor: COLOR_DEFAULTS.bottomLeftColor,
+            uBottomRightColor: COLOR_DEFAULTS.bottomRightColor,
+        },
+        { store }
     )
 
     useEffect(() => {
         if (materialRef.current) {
             materialRef.current.uniforms.uResolution.value.x = width
             materialRef.current.uniforms.uResolution.value.y = height
+
+            materialRef.current.uniforms.uTopRightColor.value.set(
+                uTopRightColor
+            )
+            materialRef.current.uniforms.uBottomLeftColor.value.set(
+                uBottomLeftColor
+            )
+            materialRef.current.uniforms.uBottomRightColor.value.set(
+                uBottomRightColor
+            )
         }
-    }, [width, height])
+    }, [width, height, uTopRightColor, uBottomLeftColor, uBottomRightColor])
 
     useFrame((state) => {
         if (materialRef.current) {
