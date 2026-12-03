@@ -5,6 +5,8 @@ uniform float uTime;
 uniform vec3 uTopRightColor;
 uniform vec3 uBottomLeftColor;
 uniform vec3 uBottomRightColor;
+uniform vec3 uSphereColor;
+uniform vec3 uTorusColor;
 
 varying vec2 vUv;
 varying vec3 vPosition;
@@ -74,25 +76,39 @@ mat3 rotateZ(float angle) {
     );
 }
 
+float opUnion(float d1, float d2) {
+    return min(d1, d2);
+}
+
 struct MaterialData {
     vec3 color;
     float dist;
 };
 
 MaterialData map(vec3 pos) {
-    float sphere = sdfSphere(pos - vec3(-2.0, 0.0, 5.0), 0.7);
+    float sphere = sdfSphere(pos - vec3(3.0 * sin(uTime), 0.0, 5.0), 0.7);
 
-    MaterialData result = MaterialData(vec3(0.0, 0.2, 0.5), sphere);
+    MaterialData result = MaterialData(uSphereColor, sphere);
 
+    // Torus A
     vec3 torusPosition = pos - vec3(2.0, 0.0, 5.0);
     torusPosition = rotateZ(1.4 + uTime) * torusPosition;
     torusPosition = rotateY(2.4) * torusPosition;
     torusPosition = rotateX(2.0) * torusPosition;
-    float torus = sdfTorus(torusPosition, vec2(0.8, 0.3));
+    float torusA = sdfTorus(torusPosition, vec2(0.8, 0.3));
+
+    // Torus B
+    torusPosition = pos - vec3(-2.0, 0.0, 5.0);
+    torusPosition = rotateZ(1.4 + uTime) * torusPosition;
+    torusPosition = rotateY(2.4) * torusPosition;
+    torusPosition = rotateX(2.0) * torusPosition;
+    float torusB = sdfTorus(torusPosition, vec2(0.8, 0.3));
+
+    float toruses = opUnion(torusA, torusB);
 
     // Torus
-    result.color = torus < result.dist ? vec3(0.5, 0.0, 0.2) : result.color;
-    result.dist = min(result.dist, torus);
+    result.color = toruses < result.dist ? uTorusColor : result.color;
+    result.dist = min(result.dist, toruses);
 
     return result;
 }

@@ -11,6 +11,8 @@ const COLOR_DEFAULTS = {
     topRightColor: '#e38c59',
     bottomLeftColor: '#8fa2e8',
     bottomRightColor: '#69dbd1',
+    sphereColor: '#de5f12',
+    torusColor: '#4c5bba',
 }
 
 export function RaymarchedShapesShader({ store }) {
@@ -30,16 +32,30 @@ export function RaymarchedShapesShader({ store }) {
             uBottomRightColor: new THREE.Uniform(
                 new THREE.Color(COLOR_DEFAULTS.bottomRightColor)
             ),
+            uSphereColor: new THREE.Uniform(
+                new THREE.Color(COLOR_DEFAULTS.sphereColor)
+            ),
+            uTorusColor: new THREE.Uniform(
+                new THREE.Color(COLOR_DEFAULTS.torusColor)
+            ),
         }),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [] // intentionally empty: uniform objects are created once; useEffect mutates .value to sync controls
     )
 
-    const { uTopRightColor, uBottomLeftColor, uBottomRightColor } = useControls(
+    const {
+        uTopRightColor,
+        uBottomLeftColor,
+        uBottomRightColor,
+        uSphereColor,
+        uTorusColor,
+    } = useControls(
         {
             uTopRightColor: COLOR_DEFAULTS.topRightColor,
             uBottomLeftColor: COLOR_DEFAULTS.bottomLeftColor,
             uBottomRightColor: COLOR_DEFAULTS.bottomRightColor,
+            uSphereColor: COLOR_DEFAULTS.sphereColor,
+            uTorusColor: COLOR_DEFAULTS.torusColor,
         },
         { store }
     )
@@ -58,8 +74,18 @@ export function RaymarchedShapesShader({ store }) {
             materialRef.current.uniforms.uBottomRightColor.value.set(
                 uBottomRightColor
             )
+            materialRef.current.uniforms.uSphereColor.value.set(uSphereColor)
+            materialRef.current.uniforms.uTorusColor.value.set(uTorusColor)
         }
-    }, [width, height, uTopRightColor, uBottomLeftColor, uBottomRightColor])
+    }, [
+        width,
+        height,
+        uTopRightColor,
+        uBottomLeftColor,
+        uBottomRightColor,
+        uSphereColor,
+        uTorusColor,
+    ])
 
     useFrame((state) => {
         if (materialRef.current) {
