@@ -336,7 +336,7 @@ export const ROUTES = [
     },
     {
         path: '/shaders/raymarched-shapes',
-        label: 'Raymarching: Shapes',
+        label: 'Raymarching: Shapes with soft min',
         element: <RaymarchedShapesShaderPage />,
         section: 'Raymarching',
     },

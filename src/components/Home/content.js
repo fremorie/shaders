@@ -58,6 +58,8 @@ export const PAGE_DESCRIPTIONS = {
         'Shapes combined on a pixel grid: three circles joined by a union, then melted into a rotating box with a smooth minimum that blends their colors too.',
     '/shaders/sdf-sphere':
         'Ray marching a sphere: rays step through the scene until they reach the surface, then get shaded from a normal sampled out of the distance function.',
+    '/shaders/raymarched-shapes':
+        'Spheres and spinning tori melted together by an exponential smooth minimum that blends their colors too, one sphere trailing the cursor, lit with diffuse, Phong and ambient occlusion.',
 
     '/shaders/spiral':
         'A circle distance field twisted by the polar angle into a rotating spiral, tinted with an animated cosine palette.',
