@@ -7,6 +7,7 @@ uniform vec3 uBottomLeftColor;
 uniform vec3 uBottomRightColor;
 
 varying vec2 vUv;
+varying vec3 vPosition;
 
 float inverseLerp(float v, float minValue, float maxValue) {
     return (v - minValue) / (maxValue - minValue);
@@ -79,18 +80,18 @@ struct MaterialData {
 };
 
 MaterialData map(vec3 pos) {
-    float sphere = sdfSphere(pos - vec3(-2.0, 0.0, 5.0), 1.0);
+    float sphere = sdfSphere(pos - vec3(-2.0, 0.0, 5.0), 0.7);
 
-    MaterialData result = MaterialData(vec3(1.0), sphere);
+    MaterialData result = MaterialData(vec3(0.0, 0.2, 0.5), sphere);
 
-    vec3 torusPosition = pos - vec3(0.0, 0.0, 5.0);
-    torusPosition = rotateZ(1.4) * torusPosition;
+    vec3 torusPosition = pos - vec3(2.0, 0.0, 5.0);
+    torusPosition = rotateZ(1.4 + uTime) * torusPosition;
     torusPosition = rotateY(2.4) * torusPosition;
     torusPosition = rotateX(2.0) * torusPosition;
-    float torus = sdfTorus(torusPosition, vec2(1.5, 0.5));
+    float torus = sdfTorus(torusPosition, vec2(0.8, 0.3));
 
     // Torus
-    result.color = torus < result.dist ? vec3(0.0) : result.color;
+    result.color = torus < result.dist ? vec3(0.5, 0.0, 0.2) : result.color;
     result.dist = min(result.dist, torus);
 
     return result;
@@ -107,8 +108,42 @@ vec3 CalculateNormal(vec3 pos) {
     return normalize(n);
 }
 
+vec3 CalculateLighting(vec3 pos, vec3 normal, vec3 lightColor, vec3 lightDir) {
+    float dp = saturate(dot(normal, lightDir));
+
+    return clamp(lightColor * dp, 0.07, 1.0);
+}
+
+float CalculateShadow(vec3 pos, vec3 lightDir) {
+    float d = 0.01;
+    for (int i = 0; i < 64; ++i) {
+        float distanceToScene = map(pos + lightDir * d).dist;
+
+        if (distanceToScene < 0.001) {
+            return 0.0;
+        }
+
+        d += distanceToScene;
+    }
+
+    return 1.0;
+}
+
+float CalculateAO(vec3 pos, vec3 normal) {
+    float ao = 0.0;
+    float stepSize = 0.1;
+
+    for (float i = 0.0; i < 5.0; ++i) {
+        float distFactor = 1.0 / pow(2.0, i);
+
+        ao += distFactor * (i * stepSize - map(pos + normal * i * stepSize).dist);
+    }
+
+    return 1.0 - ao;
+}
+
 const int NUM_STEPS = 256;
-const float MAX_DIST = 1000.0;
+const float MAX_DIST = 100.0;
 
 vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
     vec3 pos;
@@ -143,10 +178,32 @@ vec3 RayMarch(vec3 cameraOrigin, vec3 cameraDir) {
 
     // Finished loop
     vec3 normal = CalculateNormal(pos);
-    vec3 lightDir = normalize(vec3(1.0, 2.0, -1.0));
+    vec3 lightDir = normalize(vec3(1.0, 3.0, -2.0));
+    vec3 lightColor = vec3(1.0);
+    float shadows = CalculateShadow(pos, lightDir);
+    vec3 lighting = CalculateLighting(pos, normal, lightColor, lightDir);
 
-    vec3 color = material.color;
+    //lighting *= shadows;
 
+    float ao = CalculateAO(pos, normal);
+    //return vec3(ao);
+
+    vec3 specular = vec3(0.0);
+
+    // Specular
+    vec3 r = normalize(reflect(-lightDir, normal));
+    vec3 cameraPosition = vec3(0.0);
+    vec3 viewDir = normalize(cameraPosition - vPosition);
+    float phongValue = max(0.0, dot(viewDir, r));
+    phongValue = pow(phongValue, 32.0);
+
+    specular += phongValue * 0.15;
+
+    vec3 color = material.color * lighting + specular;
+    float fogFactor = 1.0 - exp(-pos.z * 0.01);
+    color = mix(color, skyColor, fogFactor);
+
+    // return vec3(material.color);
     return color;
 }
 
