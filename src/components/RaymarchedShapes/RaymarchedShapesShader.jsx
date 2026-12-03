@@ -91,7 +91,17 @@ export function RaymarchedShapesShader({ store }) {
     useFrame((state) => {
         if (materialRef.current) {
             materialRef.current.uniforms.uTime.value = state.clock.elapsedTime
-            materialRef.current.uniforms.uCursorPosition.value.set(0, 0, 5)
+
+            const pointerX = state.pointer.x;
+            const pointerY = state.pointer.y;
+            const aspect = width / height
+            const depth = 5
+
+            materialRef.current.uniforms.uCursorPosition.value.set(
+                pointerX * aspect * depth,
+                pointerY * depth,
+                depth
+            )
         }
     })
 
