@@ -88,7 +88,7 @@ export function RaymarchedShapesShader({ store }) {
         uTorusColor,
     ])
 
-    useFrame((state) => {
+    useFrame((state, delta) => {
         if (materialRef.current) {
             materialRef.current.uniforms.uTime.value = state.clock.elapsedTime
 
@@ -96,12 +96,12 @@ export function RaymarchedShapesShader({ store }) {
             const pointerY = state.pointer.y;
             const aspect = width / height
             const depth = 5
+            const followSpeed = 5 // higher = catches up faster
 
-            materialRef.current.uniforms.uCursorPosition.value.set(
-                pointerX * aspect * depth,
-                pointerY * depth,
-                depth
-            )
+            const cursorPosition = materialRef.current.uniforms.uCursorPosition.value
+            cursorPosition.x = THREE.MathUtils.damp(cursorPosition.x, pointerX * aspect * depth, followSpeed, delta)
+            cursorPosition.y = THREE.MathUtils.damp(cursorPosition.y, pointerY * depth, followSpeed, delta)
+            cursorPosition.z = depth
         }
     })
 
