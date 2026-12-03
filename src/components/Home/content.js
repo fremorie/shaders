@@ -5,6 +5,11 @@ export const SECTIONS = [
             'Single-purpose shaders, each isolating one idea: UV coordinates, interpolation, repetition, distance fields and the matrices behind every vertex.',
     },
     {
+        name: 'Raymarching',
+        summary:
+            'Whole 3D scenes drawn by a single fragment shader: rays step through signed distance fields until they reach a surface, with no meshes involved.',
+    },
+    {
         name: 'Experiments',
         summary:
             'Longer pieces where the basics get combined into something with a bit of atmosphere.',

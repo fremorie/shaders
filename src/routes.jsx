@@ -45,6 +45,7 @@ import { KuwaharaFilterPage } from './components/KuwaharaFilter/Page'
 import { SDFsShaderPage } from './components/SDFs/Page'
 import { CloudyDayShaderPage } from './components/CloudyDay/Page'
 import { RaymarchingBasicsShaderPage } from './components/RaymarchingBasics/Page'
+import { RaymarchedShapesShaderPage } from './components/RaymarchedShapes/Page'
 
 export const ROUTES = [
     {
@@ -318,18 +319,26 @@ export const ROUTES = [
         hidden: true,
     },
     {
-        path: '/shaders/sdf-sphere',
-        label: 'Ray marching: Sphere',
-        element: <SDFSphereShaderPage />,
-        section: 'Basics',
-    },
-    {
         path: '/shaders/raymarching-basics',
         label: 'Ray marching: Basics',
         element: <RaymarchingBasicsShaderPage />,
         section: 'Basics',
         // Reachable by direct link only: left out of the menu and the home page
         hidden: true,
+    },
+
+    // Raymarching
+    {
+        path: '/shaders/sdf-sphere',
+        label: 'Ray marching: Sphere',
+        element: <SDFSphereShaderPage />,
+        section: 'Raymarching',
+    },
+    {
+        path: '/shaders/raymarched-shapes',
+        label: 'Raymarching: Shapes',
+        element: <RaymarchedShapesShaderPage />,
+        section: 'Raymarching',
     },
 
     // Other
