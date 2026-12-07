@@ -1,5 +1,5 @@
-import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { Canvas } from '@react-three/fiber/legacy'
+import { OrbitControls } from '@react-three/drei/legacy'
 import { Suspense } from 'react'
 import { Experience } from './Experience'
 

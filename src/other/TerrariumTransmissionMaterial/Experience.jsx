@@ -1,4 +1,4 @@
-import { Environment, Float, useEnvironment } from '@react-three/drei'
+import { Environment, Float, useEnvironment } from '@react-three/drei/legacy'
 
 import { BottleModel } from './BottleModel'
 import { Box } from './Box'

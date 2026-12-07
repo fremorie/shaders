@@ -1,4 +1,4 @@
-import { useGLTF, MeshTransmissionMaterial } from '@react-three/drei'
+import { useGLTF, MeshTransmissionMaterial } from '@react-three/drei/legacy'
 import { useControls, folder } from 'leva'
 
 export function BottleModel({ position }) {
