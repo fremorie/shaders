@@ -1,4 +1,4 @@
-import { useMask } from '@react-three/drei'
+import { useMask } from '@react-three/drei/legacy'
 
 import { MASK_ID } from './stencilBuffer'
 

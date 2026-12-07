@@ -1,4 +1,4 @@
-import { useGLTF, MeshTransmissionMaterial } from '@react-three/drei'
+import { useGLTF, MeshTransmissionMaterial } from '@react-three/drei/legacy'
 import { useControls, folder } from 'leva'
 
 export function BottleModel({ position }) {
@@ -22,6 +22,7 @@ export function BottleModel({ position }) {
                 renderOrder={2}
             >
                 <MeshTransmissionMaterial
+                    stencilBuffer
                     transparent
                     depthWrite={true}
                     transmission={controls.transmission}
