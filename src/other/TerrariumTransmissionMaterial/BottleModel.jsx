@@ -22,6 +22,7 @@ export function BottleModel({ position }) {
                 renderOrder={2}
             >
                 <MeshTransmissionMaterial
+                    stencilBuffer
                     transparent
                     depthWrite={true}
                     transmission={controls.transmission}
